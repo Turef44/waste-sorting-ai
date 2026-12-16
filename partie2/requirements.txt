@@ -1,0 +1,11 @@
+mujoco>=3.1
+numpy
+gymnasium>=0.29
+pandas
+matplotlib
+imageio
+imageio-ffmpeg
+opencv-python-headless   # texte incrusté dans les vidéos (optionnel)
+pytest
+# phase RL (optionnel) :
+# stable-baselines3
