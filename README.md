@@ -29,6 +29,15 @@ mauvais bac. C'est ce qui permet de mesurer l'effet de bout en bout.
 
 Slides de la soutenance : [`docs/soutenance.pdf`](docs/soutenance.pdf).
 
+**Récupérer le code**, puis suivre la section « Lancer » de chaque partie
+([partie 1](#lancer), [partie 2](#lancer-1)) :
+
+```bash
+git clone https://github.com/Turef44/waste-sorting-ai.git
+cd waste-sorting-ai
+python -m venv .venv && source .venv/bin/activate    # Windows : .venv\Scripts\activate
+```
+
 ## Sommaire
 
 1. [Le problème](#1-le-problème)
