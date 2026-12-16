@@ -1,0 +1,5 @@
+comparaison,ecart_points,ic95_bas,ic95_haut,n_dechets
+agent_rl_cout0.1 - toujours_rgb,4.5,2.7,6.5,600
+toujours_spectre - agent_rl_cout0.1,1.0,0.2,2.0,600
+toujours_spectre - toujours_rgb,5.5,3.5,7.7,600
+parfaite - toujours_spectre,10.0,7.3,12.8,600

@@ -1,0 +1,7 @@
+strategie,erreur_classe,n_dechets,bon_bac_pct,ic95_bas,ic95_haut,mauvais_bac_pct,saisi_pct
+parfaite,0.0,600,82.5,79.3,85.3,0.0,82.5
+toujours_rgb,0.267,600,67.0,63.1,70.6,14.8,81.8
+agent_rl_cout0.2,0.198,600,70.8,67.1,74.3,11.0,81.8
+agent_rl_cout0.1,0.181,600,71.5,67.8,75.0,10.3,81.8
+agent_rl_cout0.05,0.186,600,71.3,67.6,74.8,10.5,81.8
+toujours_spectre,0.167,600,72.5,68.8,75.9,9.3,81.8
