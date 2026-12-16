@@ -1,7 +1,9 @@
 # Données
 
-Les données ne sont pas versionnées : la version réduite de SpectralWaste pèse 3 Go.
-Elles sont dans le Drive partagé de l'équipe : **[lien du Drive à ajouter]**.
+Les données ne sont pas versionnées : la version réduite de SpectralWaste pèse 3 Go, et
+`objects.csv` (1 Mo) en dérive. L'équipe les fournit sur demande. La partie 2 versionne un extrait
+de `objects.csv` sans le spectre, suffisant pour la simulation : `partie2/data/waste_catalog.csv`
+(classe, surface, boîte englobante, couleur moyenne, split).
 
 | Fichier | Taille | Contenu | Utilisé par |
 |---|---|---|---|

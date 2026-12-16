@@ -1,10 +1,12 @@
-# Tri de déchets : le bon capteur au bon moment, puis le bon geste
+<p align="center"><img src="docs/brand/banniere.png" alt="triage : voir juste assez, trier juste" width="100%"></p>
 
-**Projet de groupe de l'électif Advanced AI, X-HEC 2026** · [Prénom Nom] · Elena [Nom] · [Prénom Nom]
+# triage : le bon capteur au bon moment, puis le bon geste
+
+**Projet de groupe de l'électif Advanced AI, X-HEC 2026** · Arthur Seiller · Elena Rabadeux · Victoire Basse
 
 Dans un centre de tri, une caméra couleur voit la forme d'un déchet, pas sa matière. Une caméra
-hyperspectrale voit la matière, mais coûte cher et produit des données lourdes. Ce projet pose deux
-questions, une par partie :
+hyperspectrale voit la matière, mais coûte cher et produit des données lourdes. **triage** (le tri,
+et l'art de décider où dépenser une ressource rare) répond à deux questions, une par partie :
 
 1. **Quand vaut-il la peine d'allumer la caméra hyperspectrale ?** Un agent d'apprentissage par
    renforcement (PPO) décide, objet par objet, s'il se contente de la caméra RGB ou s'il active la
@@ -15,7 +17,7 @@ questions, une par partie :
 
 Les deux parties se branchent par une seule information, **la classe prédite de chaque déchet** :
 une erreur de la partie 1 devient, dans la partie 2, un déchet bien attrapé mais déposé dans le
-mauvais bac. C'est ce qui permet de mesurer l'effet de bout en bout.
+mauvais bac. Nous avons mesuré cet effet de bout en bout, en simulation. → [`lien/`](lien/)
 
 ![Démo de la partie 2 : le bras trie 6 déchets sur 6](partie2/results/demo.gif)
 
@@ -25,12 +27,12 @@ mauvais bac. C'est ce qui permet de mesurer l'effet de bout en bout.
 |---|---|---|
 | **Partie 1** | L'agent n'allume le SWIR que sur **34 %** des objets et atteint **0,819** de précision, contre 0,733 en RGB seul et 0,833 en SWIR permanent : **86 % du gain** pour un tiers de l'usage du capteur. | 580 objets de test, coût du SWIR 0,1, une seule graine |
 | **Partie 2** | Le contrôleur classique trie **97 %** des déchets dans le bon bac quand le bras a le temps. **La cadence**, pas la précision, est le facteur limitant. | Simulation, un déchet toutes les 5 s, tapis à 0,25 m/s |
-| **Le lien** | Placées sur la courbe mesurée en partie 2, les stratégies de la partie 1 donnent **≈ 64 %** de tri correct en RGB seul, **≈ 74 %** avec l'agent et **≈ 75 %** en SWIR permanent. | **Estimation** par interpolation, pas encore simulée |
+| **De bout en bout** | Dans le bon bac : **67,0 %** en RGB seul, **71,5 %** avec l'agent, 72,5 % en SWIR permanent. L'agent apporte **+4,5 points** (IC 95 % : +2,7 à +6,5) ; le SWIR partout, un point de plus. | Simulation, 600 déchets par stratégie, erreurs de classe tirées au hasard |
 
-Slides de la soutenance : [`docs/soutenance.pdf`](docs/soutenance.pdf).
+Slides de la soutenance : [`docs/soutenance.pdf`](docs/soutenance.pdf) (source : [`docs/slides/`](docs/slides/)).
 
 **Récupérer le code**, puis suivre la section « Lancer » de chaque partie
-([partie 1](#lancer), [partie 2](#lancer-1)) :
+([partie 1](#lancer), [partie 2](#lancer-1), [bout en bout](#lancer-2)) :
 
 ```bash
 git clone https://github.com/Turef44/waste-sorting-ai.git
@@ -44,7 +46,7 @@ python -m venv .venv && source .venv/bin/activate    # Windows : .venv\Scripts\a
 2. [Les données : SpectralWaste](#2-les-données--spectralwaste)
 3. [Partie 1 : un agent choisit son capteur](#3-partie-1--un-agent-choisit-son-capteur)
 4. [Partie 2 : un bras robot trie les déchets en mouvement](#4-partie-2--un-bras-robot-trie-les-déchets-en-mouvement)
-5. [Le lien entre les deux parties](#5-le-lien-entre-les-deux-parties)
+5. [Le lien entre les deux parties, de bout en bout](#5-le-lien-entre-les-deux-parties-de-bout-en-bout)
 6. [Ce qui marche, ce qui ne marche pas](#6-ce-qui-marche-ce-qui-ne-marche-pas)
 7. [Organisation du dépôt](#7-organisation-du-dépôt)
 8. [Équipe et méthode](#8-équipe-et-méthode)
@@ -100,8 +102,9 @@ modèle de segmentation complet.
 
 **`objects.csv`** résume chaque objet en une ligne : classe, scène, taille, couleur moyenne et
 spectre moyen sur 27 bandes. Il compte 2 930 objets, contre 2 059 dans l'article, car un objet
-partiellement caché y compte pour plusieurs morceaux. C'est l'entrée commune des deux parties. Les
-données ne sont pas dans le dépôt : voir [`data/README.md`](data/README.md).
+partiellement caché y compte pour plusieurs morceaux. C'est l'entrée commune des deux parties ; la
+partie 2 en versionne un extrait sans le spectre (`partie2/data/waste_catalog.csv`). Voir
+[`data/README.md`](data/README.md).
 
 ---
 
@@ -246,7 +249,7 @@ déchet toutes les 4 s, perception parfaite) ; 10 épisodes de 6 déchets par co
   puis 73 % → 48 % à 0,2 s (10 cm d'écart à 0,5 m/s). Dater les images à la prise de vue, et non à
   leur réception, supprime l'effet.
 - **Les erreurs de classification** ne changent pas la saisie, mais envoient le déchet dans le
-  mauvais bac : c'est le pont vers la partie 1.
+  mauvais bac : c'est le pont vers la partie 1 (section 5).
 
 Le contrôleur marche dans ces conditions : un déchet à la fois, des déchets rigides, un tapis entre
 0,15 et 0,5 m/s, une position connue à ≈ 1 cm près, au moins 4 à 5 s entre deux déchets. En dehors,
@@ -265,48 +268,65 @@ python scripts/train_rl.py --eval-only                    # score du contrôleur
 ```
 
 Fenêtre 3D interactive : `mjpython scripts/run_viewer.py` sur Mac, `python scripts/run_viewer.py`
-sous Linux et Windows. Linux sans écran : préfixer les commandes par `MUJOCO_GL=egl`. Testé avec
-MuJoCo 3.x et 4.x, Python 3.10 à 3.13.
+sous Linux et Windows. Linux sans écran : préfixer les commandes par `MUJOCO_GL=egl`. Vérifié dans ce
+dépôt : `fetch_assets.py` puis les 6 tests passent avec MuJoCo 4.1 et Python 3.13.
 
 ---
 
-## 5. Le lien entre les deux parties
+## 5. Le lien entre les deux parties, de bout en bout
 
-La partie 2 mesure ce que coûte une erreur de classe : le bras saisit toujours le déchet (≈ 85 %),
-mais le dépose dans le mauvais bac. En plaçant chaque stratégie de la partie 1 sur cette courbe, à
-son taux d'erreur sur le test (1 − précision), on obtient un ordre de grandeur du tri de bout en bout.
+La partie 2 mesure ce que coûte une erreur de classe : le bras saisit le déchet, mais le dépose dans
+le mauvais bac. [`lien/bout_en_bout.py`](lien/bout_en_bout.py) mesure l'effet de chaque stratégie
+de la partie 1 sur le tri final : il fait tourner le simulateur de la partie 2 en donnant au robot,
+pour chaque déchet, la classe que produirait cette stratégie.
 
-![Tri correct estimé pour chaque stratégie de la partie 1](docs/figures/lien_estimation.png)
+- Chaque stratégie se trompe avec la probabilité 1 − précision mesurée sur le test de la partie 1 ;
+  la mauvaise classe est tirée au hasard parmi les cinq autres.
+- Les déchets suivent la répartition des classes du test de la partie 1, dans les conditions de
+  référence de la partie 2 (tapis à 0,25 m/s, un déchet toutes les 4 s).
+- 100 épisodes de 6 déchets par stratégie, **les mêmes pour toutes** : seule la classe donnée au
+  robot change d'une stratégie à l'autre.
 
-| Stratégie de la partie 1 | Erreur de classe (test) | Objets au SWIR | Tri correct estimé |
-|---|---:|---:|---:|
-| RGB seul | 26,7 % | 0 % | ≈ 64 % |
-| Agent RL, coût 0,1 | 18,1 % | 34 % | ≈ 74 % |
-| SWIR toujours | 16,7 % | 100 % | ≈ 75 % |
+![Part des déchets dans le bon bac pour chaque stratégie de la partie 1](docs/figures/lien_bout_en_bout.png)
 
-**Ce n'est qu'une estimation**, par interpolation linéaire entre les points mesurés de la partie 2.
-Elle est plutôt pessimiste : dans la simulation, les erreurs de classe sont tirées au hasard, alors
-que les vraies confusions se font souvent entre classes qui vont dans le même bac (film, panier et
-sac vont tous au bac plastique).
+| Stratégie de la partie 1 | Erreur de classe | Objets au SWIR | Dans le bon bac | IC 95 % |
+|---|---:|---:|---:|---|
+| Classe toujours juste (plafond) | 0 % | | 82,5 % | 79,3 – 85,3 |
+| Toujours RGB | 26,7 % | 0 % | 67,0 % | 63,1 – 70,6 |
+| Agent RL, coût 0,2 | 19,8 % | 21 % | 70,8 % | 67,1 – 74,3 |
+| **Agent RL, coût 0,1** | **18,1 %** | **34 %** | **71,5 %** | 67,8 – 75,0 |
+| Agent RL, coût 0,05 | 18,6 % | 67 % | 71,3 % | 67,6 – 74,8 |
+| Toujours SWIR | 16,7 % | 100 % | 72,5 % | 68,8 – 75,9 |
 
-La mesure réelle est prête à lancer : la partie 1 exporte ses matrices de confusion (en % par vraie
-classe, avec les noms de classes de la partie 2), et la partie 2 sait les lire.
+Comme toutes les stratégies voient les mêmes déchets, on les compare déchet par déchet
+([`lien/ecarts.py`](lien/ecarts.py), intervalles par bootstrap sur les épisodes) :
+
+| Comparaison | Écart dans le bon bac | IC 95 % |
+|---|---:|---|
+| Agent (coût 0,1) − RGB seul | **+4,5 points** | +2,7 à +6,5 |
+| SWIR toujours − agent (coût 0,1) | +1,0 point | +0,2 à +2,0 |
+| SWIR toujours − RGB seul | +5,5 points | +3,5 à +7,7 |
+| Classe toujours juste − SWIR toujours | +10,0 points | +7,3 à +12,8 |
+
+**Lecture.** L'agent récupère 4,5 des 5,5 points que le SWIR permanent gagne sur le RGB seul, en
+n'allumant la caméra que sur un tiers des déchets. Même avec une classe toujours juste, 17,5 % des
+déchets échappent au bon bac : ce sont ceux que le bras n'a pas eu le temps d'attraper, la cadence
+de la partie 2.
+
+**La limite.** Les erreurs sont tirées au hasard, pas selon la vraie matrice de confusion de chaque
+stratégie. Dans cette simulation, 30 % des erreurs du RGB tombent quand même dans le bon bac (un
+film pris pour un sac reste du plastique) ; les vraies confusions, souvent entre classes proches,
+pourraient l'être davantage. La mesure exacte est prête : la partie 1 exporte ses matrices de
+confusion, et le simulateur sait les lire.
+
+### Lancer
+
+Dépendances de la partie 2, plus `pandas` (déjà installé avec elle).
 
 ```bash
-python partie1/active_sensing_rl.py --cost 0.1
-# écrit partie1/results/confusion_{rgb,rl,spectre,seuil}_cost0.1.csv
-```
-
-```python
-# depuis partie2/
-import sys
-sys.path.insert(0, "src")
-from wastesim.perception import ConfusionClassifier
-from wastesim.sim import Episode, EpisodeConfig
-
-for strategie in ("rgb", "rl", "spectre"):
-    clf = ConfusionClassifier(f"../partie1/results/confusion_{strategie}_cost0.1.csv")
-    rows = Episode(EpisodeConfig(belt_speed=0.25), classifier=clf).run()   # bilan par déchet
+python lien/bout_en_bout.py                       # ≈ 4 min avec 4 cœurs ; écrit lien/results/
+python lien/ecarts.py                             # écarts appariés entre stratégies
+python lien/bout_en_bout.py --confusion           # avec les matrices exportées par la partie 1
 ```
 
 ---
@@ -321,14 +341,18 @@ for strategie in ("rgb", "rl", "spectre"):
 - **Partie 2.** Interception de déchets en mouvement jusqu'à 0,5 m/s, avec suivi et prise par le
   vide ; 97 % de tri correct quand le bras a le temps. Les échecs physiques sont réalistes : déchet
   trop lourd ou mal centré qui se décroche, prise ratée, déchet laissé passer.
-- **Ensemble.** Les deux parties partent des mêmes données réelles et se branchent par la classe
-  prédite ; l'export et la lecture des matrices de confusion sont en place. Tests automatiques dans
-  les deux parties (3 et 6), benchmark reproductible (graines fixées).
+- **De bout en bout.** La chaîne complète tourne : en simulation, l'agent fait passer de 67,0 % à
+  71,5 % les déchets déposés dans le bon bac (+4,5 points, IC 95 % : +2,7 à +6,5), à un point du SWIR
+  permanent.
+- **Le dépôt.** Les deux parties partent des mêmes données réelles et se branchent par la classe
+  prédite. Tests automatiques dans les deux parties (3 et 6), benchmark et simulation reproductibles
+  (graines fixées).
 
 ### Ce qui ne marche pas, ou pas encore
 
-- **Le bout en bout n'est qu'estimé.** La simulation avec les vraies matrices de confusion de la
-  partie 1 n'a pas encore été lancée.
+- **Le bout en bout repose sur des erreurs tirées au hasard.** La simulation avec les vraies
+  matrices de confusion de la partie 1 n'a pas encore été lancée : il faut d'abord relancer la
+  partie 1 sur `objects.csv` pour les exporter.
 - **Partie 1 : une évaluation incomplète.** Une seule graine par coût. La comparaison à un simple
   seuil sur l'entropie, qu'il faut battre pour justifier le RL, est codée mais pas encore lancée sur
   les vraies données. L'agent néglige les classes rares (67 % du gain en précision équilibrée).
@@ -346,14 +370,15 @@ for strategie in ("rgb", "rl", "spectre"):
 - **Un robot peu représentatif de l'industrie.** Un UR5e fait une saisie toutes les 3 à 4 s, un
   robot delta industriel 60 à 80 par minute. La conclusion « la cadence limite » dépend en partie de
   ce choix.
-- **Des échantillons modestes, des réglages à la main.** 60 déchets par condition en partie 2 : un
-  écart de 3 à 5 points n'est pas significatif. Les paramètres du contrôleur ont été ajustés sur les
-  mêmes scénarios que le benchmark, ce qui rend le résultat probablement un peu optimiste.
+- **Des échantillons modestes, des réglages à la main.** 60 déchets par condition dans le benchmark
+  de la partie 2 : un écart de 3 à 5 points n'y est pas significatif. Les paramètres du contrôleur
+  ont été ajustés sur les mêmes scénarios que le benchmark, ce qui rend le résultat probablement un
+  peu optimiste.
 
 ### Avec plus de temps
 
-1. Simuler le tri avec les vraies matrices de confusion (RGB seul, SWIR toujours, agent) pour
-   mesurer la pureté de bout en bout.
+1. Relancer la partie 1 sur les données, puis la simulation de bout en bout avec les vraies
+   matrices de confusion (`--confusion`).
 2. Comparer PPO au seuil sur plusieurs graines, et pondérer la récompense par classe pour ne plus
    négliger les classes rares.
 3. Entraîner le RL de la partie 2 et le comparer au contrôleur classique ; si le gain est nul, le dire.
@@ -367,35 +392,49 @@ for strategie in ("rgb", "rl", "spectre"):
 ```
 waste-sorting-ai/
 ├── README.md                     ce document
-├── data/README.md                où trouver objects.csv (données non versionnées)
+├── data/README.md                les données (non versionnées)
 ├── partie1/                      active sensing
 │   ├── active_sensing_rl.py      classifieurs, environnement, PPO, références, exports
 │   ├── results/                  résultats rapportés et sorties du script
 │   └── tests/                    tests sur données synthétiques
-├── partie2/                      simulateur MuJoCo (dépôt waste-picking-sim, avec son historique)
+├── partie2/                      simulateur MuJoCo (waste-picking-sim)
 │   ├── src/wastesim/             scène, convoyeur, ventouse, perception, contrôleur, environnement RL
 │   ├── scripts/                  fetch_assets, benchmark, record_demo, run_viewer, train_rl, build_catalog
 │   ├── data/waste_catalog.csv    catalogue de déchets dérivé de SpectralWaste
 │   ├── results/                  vidéo, gif, graphiques et CSV du benchmark
 │   └── tests/
+├── lien/                         bout en bout : simulation par stratégie, écarts appariés
+│   └── results/
 └── docs/
-    ├── soutenance.pdf            slides de la soutenance
-    └── figures/                  figures du README et des slides, avec leur script
+    ├── soutenance.pdf            slides de la soutenance (15 pages)
+    ├── slides/                   source des slides et script qui produit le PDF
+    ├── brand/                    identité « triage » : logo, symbole, bannière, et leur script
+    └── figures/                  graphiques du README et des slides, et leur script
 ```
 
 ## 8. Équipe et méthode
 
-| Membre | Contribution |
+**Équipe** : Arthur Seiller, Elena Rabadeux, Victoire Basse.
+
+| Volet | Contenu |
 |---|---|
-| [Prénom Nom] | Partie 1 : classifieurs, environnement Gymnasium, agent PPO, expériences sur le coût |
-| Elena [Nom] | Partie 2 : simulateur MuJoCo, contrôleur d'interception, benchmark |
-| [Prénom Nom] | Intégration : dépôt, README, figures, slides, lien entre les deux parties |
+| Partie 1 · active sensing | Classifieurs, environnement Gymnasium, agent PPO, expériences sur le coût du capteur |
+| Partie 2 · physical AI | Simulateur MuJoCo, contrôleur d'interception, benchmark (code d'Elena Rabadeux) |
+| Intégration | Dépôt, simulation de bout en bout, README, identité « triage », slides |
+
+**L'identité « triage ».** Le nom réunit le tri et le triage, l'art de décider où dépenser une
+ressource rare : c'est exactement ce que fait l'agent. Le symbole aligne les 27 bandes spectrales
+gardées, dont un tiers seulement sont allumées, comme l'agent qui n'active le SWIR que sur 34 % des
+objets ; le point du « i » est un carré infrarouge, le capteur qu'on n'allume qu'en cas de doute.
+Le logotype est dessiné à partir des contours de la police Geist ; tout se régénère avec
+[`docs/brand/make_brand.py`](docs/brand/make_brand.py) et [`docs/slides/build.py`](docs/slides/build.py).
 
 **Utilisation d'outils d'IA.** Le code de la partie 2 a été écrit avec l'aide d'un assistant IA
 (Claude) ; chaque comportement a été vérifié par des tests, des traces et des vidéos. L'intégration
-(reprise du script de la partie 1, ce README, les figures et les slides) a aussi été faite avec
-Claude. Le script de la partie 1 réécrit redonne exactement les sorties du script d'origine, vérifié
-sur des données synthétiques ; le premier commit du dépôt garde le script d'origine.
+(reprise du script de la partie 1, simulation de bout en bout, ce README, l'identité visuelle et les
+slides) a aussi été faite avec Claude. Le script de la partie 1 réécrit redonne exactement les
+sorties du script d'origine, vérifié sur des données synthétiques ; le premier commit du dépôt
+garde le script d'origine.
 
 ## 9. Sources
 
@@ -407,3 +446,4 @@ sur des données synthétiques ; le premier commit du dépôt garde le script d'
 - Modèle du bras : [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie), UR5e (licence BSD-3-Clause).
 - Outils : [MuJoCo](https://mujoco.org), [Gymnasium](https://gymnasium.farama.org),
   [Stable-Baselines3](https://stable-baselines3.readthedocs.io), [scikit-learn](https://scikit-learn.org).
+- Police : [Geist et Geist Mono](https://github.com/vercel/geist-font) (SIL Open Font License).
