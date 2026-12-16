@@ -1,0 +1,19 @@
+# Environnements et caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Données : trop lourdes pour GitHub (voir data/README.md)
+data/*
+!data/README.md
+
+# Partie 2 : modèle du robot téléchargé par scripts/fetch_assets.py
+partie2/assets/ur5e/
+
+# Fichiers intermédiaires des figures
+docs/figures/source/html/
+docs/figures/source/fonts/

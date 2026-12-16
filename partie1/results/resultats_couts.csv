@@ -1,0 +1,6 @@
+strategie,cout_swir,part_swir_pct,precision,precision_equilibree,macro_f1,entropie_rgb_si_rgb_garde,entropie_rgb_si_swir
+toujours_rgb,,0.0,0.733,0.610,0.609,,
+agent_rl,0.2,21.0,0.802,0.694,0.711,0.394,0.732
+agent_rl,0.1,34.0,0.819,0.732,0.748,0.363,0.664
+agent_rl,0.05,66.6,0.814,0.739,0.731,0.408,0.494
+toujours_spectre,,100.0,0.833,0.793,0.756,,
